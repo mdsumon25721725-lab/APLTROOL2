@@ -1,6 +1,10 @@
 {
   "netcheck": {
-    "description": "Network check tool (ports, devices, ping, DNS)",
+    "description": "Ports, devices, ping, DNS",
     "entry": "tools/netcheck/netcheck.py"
+  },
+  "devinfo": {
+    "description": "Phone health and hardware",
+    "entry": "devinfo.py"
   }
 }

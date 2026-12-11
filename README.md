@@ -15,14 +15,18 @@ bash install.sh
 apl              # menu with serial numbers, enter a number to run a tool
 apl list         # list tools
 apl netcheck     # run a tool directly
-apl update       # get new tools and updates
+apl devinfo      # phone health and hardware info
+apl update       # upgrade APL Tool (new tools and fixes)
 ```
 
 ## Included tools
-1. netcheck - network check tool (ports, devices, ping, DNS)
+1. netcheck - network check (ports, devices, ping, DNS)
+2. devinfo - phone health (battery, storage, RAM, CPU, health check)
+
+For battery details install the Termux:API app (F-Droid) as well.
 
 ## Adding a new tool
-1. Put the tool in `tools/<name>/`
+1. Add the tool file to the repo
 2. Add an entry in `tools.json`
 
 Use only on your own network and your own devices.
