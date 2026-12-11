@@ -5,8 +5,8 @@ One place for all your tools in Termux. Install APL Tool once and every tool is 
 ## Install
 ```
 pkg install git
-git clone https://github.com/YOUR-USERNAME/apl-tool
-cd apl-tool
+git clone https://github.com/mdsumon25721725-lab/APLTROOL2
+cd APLTROOL2
 bash install.sh
 ```
 
