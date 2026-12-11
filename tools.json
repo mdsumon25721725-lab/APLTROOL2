@@ -1,0 +1,6 @@
+{
+  "netcheck": {
+    "description": "Network check tool (ports, devices, ping, DNS)",
+    "entry": "tools/netcheck/netcheck.py"
+  }
+}
