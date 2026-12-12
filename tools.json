@@ -10,5 +10,9 @@
   "speaker": {
     "description": "Bluetooth speaker control",
     "entry": "speaker.py"
+  },
+  "files": {
+    "description": "Send and receive files",
+    "entry": "files.py"
   }
 }

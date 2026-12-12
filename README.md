@@ -17,6 +17,7 @@ apl list         # show the command box
 apl netcheck     # network check (ports, devices, ping, DNS)
 apl devinfo      # phone health and hardware info
 apl speaker      # Bluetooth speaker / sound control
+apl files        # send and receive files (Bluetooth, Wi-Fi, USB help)
 apl update       # upgrade APL Tool (new tools and fixes)
 ```
 
@@ -24,6 +25,7 @@ apl update       # upgrade APL Tool (new tools and fixes)
 1. netcheck - network check (ports, devices, ping, DNS)
 2. devinfo - phone health (battery, storage, RAM, CPU, health check)
 3. speaker - volume, sound test, media keys, Bluetooth on/off
+4. files - send/receive files: Bluetooth share, Wi-Fi/hotspot, USB help
 
 Install the Termux:API app (F-Droid) for battery info and volume control.
 Bluetooth on/off and media keys need root or ADB permission on many phones.

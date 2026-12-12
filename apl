@@ -11,7 +11,7 @@ import os
 import subprocess
 import sys
 
-VERSION = "1.2"
+VERSION = "1.3"
 HERE = os.path.dirname(os.path.realpath(__file__))
 REGISTRY = os.path.join(HERE, "tools.json")
 HW = 50  # total width of the hash boxes (fits a phone screen)
