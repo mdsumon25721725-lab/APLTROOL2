@@ -32,7 +32,9 @@ apl security           # audit, antivirus, web & password test
 apl security audit     # Lynis system audit
 apl security virus     # ClamAV virus scan
 apl security web       # Nikto scan (your own website)
-apl security password  # John the Ripper (your own password)
+apl security password  # Test password strength (Hashcat)
+apl power               # root-like abilities, no root (ADB)
+apl power pair          # connect wireless debugging
 apl desktop start      # start the desktop
 apl desktop stop       # stop the desktop
 apl update             # upgrade APL Tool

@@ -187,5 +187,30 @@
         "Test password strength (Hashcat)"
       ]
     ]
+  },
+  "power": {
+    "description": "Root-like abilities, no root (ADB)",
+    "entry": "power.py",
+    "aliases": [
+      "adb"
+    ],
+    "commands": [
+      [
+        "power",
+        "Root-like abilities, no root (ADB)"
+      ],
+      [
+        "power pair",
+        "Connect wireless debugging"
+      ],
+      [
+        "power bton",
+        "Bluetooth ON (works via ADB)"
+      ],
+      [
+        "power btoff",
+        "Bluetooth OFF (works via ADB)"
+      ]
+    ]
   }
 }
