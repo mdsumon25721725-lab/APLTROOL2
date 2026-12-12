@@ -2,47 +2,139 @@
   "network": {
     "description": "Network tools menu",
     "entry": "network.py",
-    "aliases": ["net", "netcheck"],
+    "aliases": [
+      "net",
+      "netcheck"
+    ],
     "commands": [
-      ["network", "Network tools menu"],
-      ["network scan", "Scan my Wi-Fi devices"],
-      ["network ports", "Port scan my phone"]
+      [
+        "network",
+        "Network tools menu"
+      ],
+      [
+        "network scan",
+        "Scan my Wi-Fi devices"
+      ],
+      [
+        "network ports",
+        "Port scan my phone"
+      ],
+      [
+        "network deepscan",
+        "Deep scan all ports (nmap-style)"
+      ],
+      [
+        "network nmap",
+        "Install / run real nmap (own IP)"
+      ]
     ]
   },
   "phone": {
     "description": "Phone health and hardware",
     "entry": "devinfo.py",
-    "aliases": ["info", "devinfo"],
+    "aliases": [
+      "info",
+      "devinfo"
+    ],
     "commands": [
-      ["phone", "Phone health and hardware"],
-      ["phone battery", "Battery level and health"]
+      [
+        "phone",
+        "Phone health and hardware"
+      ],
+      [
+        "phone battery",
+        "Battery level and health"
+      ]
     ]
   },
   "bluetooth": {
     "description": "Bluetooth and speaker menu",
     "entry": "speaker.py",
-    "aliases": ["bt", "speaker"],
+    "aliases": [
+      "bt",
+      "speaker"
+    ],
     "commands": [
-      ["bluetooth", "Bluetooth and speaker menu"],
-      ["bluetooth on", "Turn Bluetooth ON"],
-      ["bluetooth off", "Turn Bluetooth OFF"]
+      [
+        "bluetooth",
+        "Bluetooth and speaker menu"
+      ],
+      [
+        "bluetooth on",
+        "Turn Bluetooth ON"
+      ],
+      [
+        "bluetooth off",
+        "Turn Bluetooth OFF"
+      ]
     ]
   },
   "files": {
     "description": "Send and receive files",
     "entry": "files.py",
-    "aliases": ["file"],
+    "aliases": [
+      "file"
+    ],
     "commands": [
-      ["files", "Send and receive files"],
-      ["files receive", "Get files over Wi-Fi"]
+      [
+        "files",
+        "Send and receive files"
+      ],
+      [
+        "files receive",
+        "Get files over Wi-Fi"
+      ]
     ]
   },
   "speed": {
     "description": "Internet speed test",
     "entry": "speed.py",
-    "aliases": ["speedtest"],
+    "aliases": [
+      "speedtest"
+    ],
     "commands": [
-      ["speed", "Internet speed test"]
+      [
+        "speed",
+        "Internet speed test"
+      ]
+    ]
+  },
+  "wifi": {
+    "description": "Wi-Fi security check",
+    "entry": "wifi.py",
+    "aliases": [
+      "wifisec"
+    ],
+    "commands": [
+      [
+        "wifi",
+        "Wi-Fi security check"
+      ],
+      [
+        "wifi check",
+        "Check my current Wi-Fi"
+      ],
+      [
+        "wifi nearby",
+        "List nearby networks"
+      ]
+    ]
+  },
+  "router": {
+    "description": "Router weak-point check",
+    "entry": "router.py",
+    "aliases": [
+      "rt"
+    ],
+    "commands": [
+      [
+        "router",
+        "Router weak-point check"
+      ],
+      [
+        "router scan",
+        "Scan my router"
+      ]
     ]
   }
 }

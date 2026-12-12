@@ -23,6 +23,10 @@ apl bluetooth on       # turn Bluetooth ON  (off, up, down, test ...)
 apl files              # send and receive files
 apl files receive      # get files over Wi-Fi
 apl speed              # internet speed test
+apl wifi               # Wi-Fi security check
+apl router             # router weak-point check (your own)
+apl network deepscan   # scan all 1024 ports, nmap-style
+apl network nmap       # install / run real nmap (own IP only)
 apl update             # upgrade APL Tool
 apl list               # show all commands
 ```

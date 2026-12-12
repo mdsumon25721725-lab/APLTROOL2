@@ -53,15 +53,33 @@ def check_port(ip, port, timeout=1.0):
         s.close()
 
 
-def port_scan(ip, ports=None):
-    ports = ports or list(COMMON_PORTS)
-    print(f"\nScanning {ip} ...")
-    with ThreadPoolExecutor(max_workers=100) as ex:
+def grab_banner(ip, port, timeout=1.0):
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(timeout)
+        s.connect((ip, port))
+        if port in (80, 8080):
+            s.sendall(b"HEAD / HTTP/1.0\r\n\r\n")
+        banner = s.recv(80).decode(errors="ignore").strip().splitlines()
+        s.close()
+        return banner[0][:30] if banner else ""
+    except Exception:
+        return ""
+
+
+def port_scan(ip, ports=None, extended=False):
+    ports = ports or (list(range(1, 1025)) if extended else list(COMMON_PORTS))
+    label = "all 1-1024 ports (nmap-style)" if extended else "common ports"
+    print(f"\nScanning {ip} ({label}) ...")
+    with ThreadPoolExecutor(max_workers=150) as ex:
         results = ex.map(lambda p: check_port(ip, p), ports)
     open_ports = [p for p in results if p]
     if open_ports:
         for p in open_ports:
-            print(f"  [OPEN] {p:<6} {COMMON_PORTS.get(p, 'unknown')}")
+            service = COMMON_PORTS.get(p, "unknown")
+            banner = grab_banner(ip, p) if extended else ""
+            extra = f"  {banner}" if banner else ""
+            print(f"  [OPEN] {p:<6} {service:<10}{extra}")
     else:
         print("  No open ports found.")
 
@@ -108,9 +126,43 @@ def show_ips():
     print(f"  Public IP: {pub or 'not found'}")
 
 
+import shutil
+
+
+def nmap_installed():
+    return shutil.which("nmap") is not None
+
+
+def install_nmap():
+    print("Installing nmap ...")
+    r = subprocess.run(["pkg", "install", "-y", "nmap"])
+    return r.returncode == 0
+
+
+def run_nmap(args):
+    if not nmap_installed():
+        print("nmap is not installed yet.")
+        if not install_nmap():
+            print("Install failed. Check your internet and try again.")
+            return
+        print("nmap installed.\n")
+    if not args:
+        print("Scan only your own devices.")
+        print("Usage: apl network nmap <ip>   (example: apl network nmap 192.168.1.1)")
+        local = get_local_ip()
+        print(f"Your own IP is: {local}")
+        c = input("Scan your own IP now? (y/n): ").strip().lower()
+        if c != "y":
+            return
+        args = [local]
+    subprocess.run(["nmap"] + args)
+
+
 ACTIONS = [
     ("ip", "Show my local and public IP"),
     ("ports", "Port scan (local IP)"),
+    ("deepscan", "Deep scan all ports (nmap-style)"),
+    ("nmap", "Install/run real nmap on your own IP"),
     ("public", "Port scan (my own public IP)"),
     ("scan", "Scan devices on my Wi-Fi"),
     ("ping", "Ping and DNS check"),
@@ -134,6 +186,10 @@ def do(action):
         show_ips()
     elif action == "ports":
         port_scan(get_local_ip())
+    elif action == "deepscan":
+        port_scan(get_local_ip(), extended=True)
+    elif action == "nmap":
+        run_nmap([])
     elif action == "public":
         pub = get_public_ip()
         if pub:
@@ -177,7 +233,10 @@ def main():
     if not action:
         print("Words: " + ", ".join(w for w, _ in ACTIONS))
         return
-    if action in ("ports", "public", "scan"):
+    if action == "nmap":
+        run_nmap(args[1:])
+        return
+    if action in ("ports", "public", "scan", "deepscan"):
         print("Scan only your own network and your own devices.")
     do(action)
 
