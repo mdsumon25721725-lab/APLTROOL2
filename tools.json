@@ -138,19 +138,24 @@
     ]
   },
   "desktop": {
-    "description": "APL Desktop - web control panel",
+    "description": "Full GUI desktop, like Kali (VNC)",
     "entry": "desktop.py",
     "aliases": [
-      "dashboard"
+      "kex",
+      "vnc"
     ],
     "commands": [
       [
         "desktop",
-        "APL Desktop - web control panel"
+        "Full GUI desktop, like Kali (VNC)"
       ],
       [
-        "desktop public",
-        "Show how to get a public link"
+        "desktop start",
+        "Start APL Desktop"
+      ],
+      [
+        "desktop stop",
+        "Stop APL Desktop"
       ]
     ]
   }

@@ -1,28 +1,71 @@
 #!/usr/bin/env python3
-"""APL Desktop - your own web control panel for all your tools (Termux).
-Runs a small web server with your own design. Open it in any browser,
-on this phone or on another device on the same Wi-Fi."""
+"""APL Desktop - a full graphical desktop from Termux, like Kali's desktop.
+Browser, file manager, text editor and terminal, all inside a VNC desktop
+with your own APL look. Connect with any VNC viewer app."""
 
-import html
-import io
-import json
 import os
 import shutil
 import socket
 import subprocess
 import sys
-import contextlib
-import http.server
-import urllib.parse
 
-HERE = os.path.dirname(os.path.realpath(__file__))
-REGISTRY = os.path.join(HERE, "tools.json")
-PORT = 7000
+W = 46
+USE_COLOR = sys.stdout.isatty()
+CODES = {"red": "31", "green": "32", "yellow": "33", "cyan": "36", "bold": "1", "dim": "2"}
+DISPLAY = ":1"
+PORT = 5901
+VNC_DIR = os.path.expanduser("~/.vnc")
+
+PACKAGES = ["tigervnc", "xfce4", "xfce4-terminal", "mousepad", "xarchiver"]
+EXTRA_TRY = ["chromium", "firefox"]  # best effort, not all devices/repos have these
 
 
-def load_registry():
-    with open(REGISTRY, encoding="utf-8") as f:
-        return json.load(f)
+def paint(text, color):
+    if not USE_COLOR or not color:
+        return text
+    return f"\033[{CODES[color]}m{text}\033[0m"
+
+
+def fit(text):
+    text = text if len(text) <= W - 2 else text[:W - 5] + "..."
+    return text.ljust(W - 2)
+
+
+def box(title, lines):
+    print(paint("╔" + "═" * W + "╗", "cyan"))
+    print(paint("║", "cyan") + " " + paint(fit(title), "bold") + " " + paint("║", "cyan"))
+    print(paint("╠" + "═" * W + "╣", "cyan"))
+    for text, color in lines:
+        print(paint("║", "cyan") + " " + paint(fit(text), color) + " " + paint("║", "cyan"))
+    print(paint("╚" + "═" * W + "╝", "cyan"))
+
+
+def run(cmd, timeout=None, quiet=False):
+    try:
+        if quiet:
+            r = subprocess.run(cmd, timeout=timeout, capture_output=True)
+        else:
+            r = subprocess.run(cmd, timeout=timeout)
+        return r.returncode == 0
+    except Exception:
+        return False
+
+
+def have(cmd):
+    return shutil.which(cmd) is not None
+
+
+def is_running():
+    pid_file = os.path.join(VNC_DIR, f"localhost{DISPLAY}.pid")
+    if not os.path.exists(pid_file):
+        return False
+    try:
+        with open(pid_file) as f:
+            pid = int(f.read().strip())
+        os.kill(pid, 0)
+        return True
+    except (OSError, ValueError):
+        return False
 
 
 def get_local_ip():
@@ -36,205 +79,174 @@ def get_local_ip():
         s.close()
 
 
-PAGE = """<!doctype html>
-<html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>APL Desktop</title>
-<style>
-  :root {
-    --bg: #05060a; --panel: #0d1117; --line: #1e2430;
-    --accent: #00e5ff; --accent2: #7c5cff; --text: #d7dee8; --dim: #6b7786;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font-family: "Courier New", monospace; padding: 18px;
-  }
-  .logo { color: var(--accent); white-space: pre; font-size: 11px;
-          line-height: 1.1; text-align: center; margin-bottom: 4px; }
-  h1 { text-align: center; font-size: 15px; letter-spacing: 4px;
-       color: var(--text); margin: 6px 0 2px; }
-  .sub { text-align: center; color: var(--dim); font-size: 11px; margin-bottom: 18px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr));
-          gap: 10px; max-width: 760px; margin: 0 auto; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-          padding: 12px; cursor: pointer; transition: border-color .15s; }
-  .card:hover, .card:active { border-color: var(--accent); }
-  .card .name { color: var(--accent); font-weight: bold; font-size: 13px; }
-  .card .desc { color: var(--dim); font-size: 11px; margin-top: 4px; }
-  form.run { max-width: 760px; margin: 18px auto 0; display: flex; gap: 8px; }
-  input[type=text] { flex: 1; background: var(--panel); border: 1px solid var(--line);
-       color: var(--accent); padding: 10px; border-radius: 8px; font-family: inherit; }
-  button { background: var(--accent2); color: #fff; border: none; border-radius: 8px;
-       padding: 10px 16px; font-family: inherit; }
-  pre.out { max-width: 760px; margin: 16px auto; background: #000; color: #9dffb0;
-       border: 1px solid var(--line); border-radius: 10px; padding: 14px;
-       white-space: pre-wrap; word-break: break-word; font-size: 12px; max-height: 60vh;
-       overflow-y: auto; }
-  a.back { display: block; text-align: center; color: var(--dim); margin-top: 10px;
-       font-size: 12px; text-decoration: none; }
-</style></head>
-<body>
-<div class="logo">%(logo)s</div>
-<h1>APL  DESKTOP</h1>
-<div class="sub">your own tools - %(ip)s:%(port)s</div>
-%(body)s
-<script>
-function go(cmd){ document.getElementById('cmd').value = cmd; document.getElementById('f').submit(); }
-</script>
-</body></html>"""
-
-LOGO = r"""
-  _____  ______   _
- |  _  \ | ___ \ | |
- | | | | | |_/ / | |
- | | | | |  __/  | |
- | |/ /  | |     | |____
- |___/   \_|     \_____/
-"""
-
-
-def home_html(reg):
-    cards = []
-    for name, info in reg.items():
-        cmd = name
-        cards.append(
-            f'<div class="card" onclick="go(\'{html.escape(cmd)}\')">'
-            f'<div class="name">{html.escape(name)}</div>'
-            f'<div class="desc">{html.escape(info["description"])}</div></div>'
-        )
-    body = (
-        '<div class="grid">' + "".join(cards) + "</div>"
-        '<form class="run" id="f" action="/run" method="get">'
-        '<input type="text" id="cmd" name="cmd" placeholder="type a command, e.g. network ip">'
-        '<button type="submit">Run</button></form>'
-    )
-    return body
-
-
-def output_html(cmd, text):
-    body = (
-        f'<pre class="out">$ apl {html.escape(cmd)}\n\n{html.escape(text)}</pre>'
-        '<a class="back" href="/">&larr; back to APL Desktop</a>'
-    )
-    return body
-
-
-def run_command(cmd, reg):
-    parts = cmd.strip().split()
-    if not parts:
-        return "No command given."
-    name = parts[0].lower()
-    key = name if name in reg else next(
-        (k for k, v in reg.items() if name in v.get("aliases", [])), None
-    )
-    if not key:
-        matches = [k for k in reg if k.startswith(name)]
-        key = matches[0] if len(matches) == 1 else None
-    if not key:
-        return f"No tool named '{name}'. Try one of: " + ", ".join(reg)
-    entry = os.path.join(HERE, reg[key]["entry"])
-    if not os.path.exists(entry):
-        return f"Tool file missing: {reg[key]['entry']}"
-    try:
-        r = subprocess.run([sys.executable, entry] + parts[1:],
-                            input="\n", capture_output=True, text=True, timeout=60)
-        out = (r.stdout + r.stderr).strip()
-        return out or "(no output - this tool may need an interactive menu; try adding a word, e.g. 'phone battery')"
-    except subprocess.TimeoutExpired:
-        return "Timed out (60s). Try a more specific command, e.g. 'network ip' instead of 'network'."
-    except Exception as e:
-        return f"Error: {e}"
-
-
-class Handler(http.server.BaseHTTPRequestHandler):
-    registry = {}
-
-    def _send(self, body, code=200):
-        data = body.encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
-
-    def do_GET(self):
-        parsed = urllib.parse.urlparse(self.path)
-        ip = get_local_ip()
-        if parsed.path == "/run":
-            qs = urllib.parse.parse_qs(parsed.query)
-            cmd = (qs.get("cmd") or [""])[0]
-            text = run_command(cmd, self.registry)
-            body = output_html(cmd, text)
+def install():
+    if have("vncserver") and have("xfce4-session"):
+        print(paint("  Core desktop is already installed.", "green"))
+    else:
+        print("  Installing desktop packages (this can take a few minutes) ...")
+        ok = run(["pkg", "install", "-y"] + PACKAGES)
+        if not ok:
+            print(paint("  Install failed. Check your internet and try again.", "red"))
+            return False
+        print(paint("  Core desktop installed.", "green"))
+    missing = [p for p in EXTRA_TRY if not have(p)]
+    if missing:
+        print("  Trying to add a browser (optional) ...")
+        for pkg in missing:
+            if run(["pkg", "install", "-y", pkg], quiet=True):
+                print(paint(f"  Installed: {pkg}", "green"))
+                break
         else:
-            body = home_html(self.registry)
-        page = PAGE % {"logo": LOGO, "ip": ip, "port": PORT, "body": body}
-        self._send(page)
-
-    def log_message(self, fmt, *args):
-        print("  request:", self.path[:60])
+            print(paint("  No in-desktop browser available on this device.", "yellow"))
+            print("  You can still use your phone's own browser app")
+            print("  side by side with the desktop.")
+    return True
 
 
-def have(cmd):
-    return shutil.which(cmd) is not None
+def write_apl_wallpaper():
+    """Make a simple APL-branded wallpaper using ImageMagick if available,
+    otherwise fall back to a solid colour background."""
+    png = os.path.join(VNC_DIR, "apl-wallpaper.png")
+    if have("convert"):
+        run(["convert", "-size", "1280x720", "xc:#0b0f14",
+             "-gravity", "center", "-fill", "#00e5ff",
+             "-pointsize", "90", "-annotate", "+0-20", "APL",
+             "-fill", "#6b7786", "-pointsize", "22",
+             "-annotate", "+0+60", "DESKTOP", png], quiet=True)
+    return png if os.path.exists(png) else None
 
 
-def public_url_help():
-    print()
-    print("To reach this from OUTSIDE your Wi-Fi (public internet),")
-    print("use a tunnel for YOUR OWN server. Two easy, free options:")
-    print()
-    print("  pkg install cloudflared")
-    print(f"  cloudflared tunnel --url http://localhost:{PORT}")
-    print()
-    print("  -- or --")
-    print()
-    print("  pkg install openssh")
-    print(f"  ssh -R 80:localhost:{PORT} nokey@localhost.run")
-    print()
-    print("Either command prints a public https:// link.")
-    print("Only share that link with people you trust: anyone")
-    print("with the link can run your tools from this page.")
+def set_xstartup():
+    os.makedirs(VNC_DIR, exist_ok=True)
+    wallpaper = write_apl_wallpaper()
+    path = os.path.join(VNC_DIR, "xstartup")
+    lines = ["#!/data/data/com.termux/files/usr/bin/sh"]
+    if wallpaper:
+        lines.append(f'xsetroot -solid "#0b0f14" &')
+        lines.append(f'(sleep 2 && xfconf-query -c xfce4-desktop -p '
+                      f'/backdrop/screen0/monitor0/workspace0/last-image '
+                      f'-s "{wallpaper}" 2>/dev/null) &')
+    else:
+        lines.append('xsetroot -solid "#0b0f14" &')
+    lines.append("xfce4-session &")
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    os.chmod(path, 0o755)
 
 
 def start():
-    reg = load_registry()
-    server = None
-    port = PORT
-    for p in range(PORT, PORT + 10):
-        try:
-            handler = type("H", (Handler,), {"registry": reg})
-            server = http.server.ThreadingHTTPServer(("0.0.0.0", p), handler)
-            port = p
-            break
-        except OSError:
-            continue
-    if not server:
-        print("Could not open a port. Try again later.")
+    if not have("vncserver"):
+        print("  Desktop is not installed yet.")
+        if not install():
+            return
+    else:
+        install()  # make sure optional apps/wallpaper stay up to date
+    if is_running():
+        print(paint("  Desktop is already running.", "yellow"))
+        show_connect_info()
         return
+    set_xstartup()
+    pwd_file = os.path.join(VNC_DIR, "passwd")
+    if not os.path.exists(pwd_file):
+        print("  Set a VNC password now (you will type it in the viewer app).")
+        run(["vncpasswd"])
+    print("  Starting APL Desktop ...")
+    run(["vncserver", DISPLAY, "-localhost", "no", "-geometry", "1280x720"])
+    show_connect_info()
+
+
+def stop():
+    if not is_running():
+        print(paint("  Desktop is not running.", "yellow"))
+        return
+    run(["vncserver", "-kill", DISPLAY])
+    print(paint("  APL Desktop stopped.", "green"))
+
+
+def show_connect_info():
     ip = get_local_ip()
-    print()
-    print("===== APL DESKTOP =====")
-    print(f"On this phone   : http://localhost:{port}")
-    print(f"Same Wi-Fi      : http://{ip}:{port}")
-    public_url_help()
-    print()
-    print("Press CTRL+C to stop.")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
-        print("\nAPL Desktop stopped.")
+    apps = ["Terminal (xfce4-terminal)", "File manager (Thunar)",
+            "Text editor (Mousepad)", "Archive tool (Xarchiver)"]
+    if have("chromium"):
+        apps.insert(0, "Browser (Chromium)")
+    elif have("firefox"):
+        apps.insert(0, "Browser (Firefox)")
+    lines = [("1. Install a VNC viewer app", None),
+             ("   (example: bVNC, free on Play Store)", "dim"),
+             ("2. Add a new connection to:", None),
+             (f"   {ip}:{PORT}   (same Wi-Fi)", "green"),
+             (f"   localhost:{PORT}   (this phone only)", "green"),
+             ("3. Enter the VNC password you set.", None),
+             ("", None),
+             ("Apps inside your desktop:", "bold")]
+    for a in apps:
+        lines.append((f"  - {a}", None))
+    lines.append(("", None))
+    lines.append(("Stop anytime with: apl desktop stop", "yellow"))
+    box("APL DESKTOP - CONNECT INFO", lines)
+
+
+def status():
+    if is_running():
+        box("DESKTOP STATUS", [("Running on display " + DISPLAY, "green")])
+        show_connect_info()
+    else:
+        box("DESKTOP STATUS", [("Not running.", "yellow"),
+                               ("Start it with: apl desktop start", None)])
+
+
+ACTIONS = [
+    ("install", "Install the desktop and apps"),
+    ("start", "Start APL Desktop"),
+    ("stop", "Stop APL Desktop"),
+    ("status", "Show if it is running + connect info"),
+]
+
+
+def pick(items, c):
+    c = c.strip().lower()
+    words = [w for w, _ in items]
+    if c.isdigit() and 1 <= int(c) <= len(words):
+        return words[int(c) - 1]
+    if c in words:
+        return c
+    matches = [w for w in words if w.startswith(c)] if c else []
+    return matches[0] if len(matches) == 1 else None
+
+
+def do(action):
+    {"install": install, "start": start, "stop": stop, "status": status}[action]()
+
+
+def menu():
+    while True:
+        print()
+        box("APL DESKTOP (full GUI, like Kali)", [(f"{w:<9}{label}", "green") for w, label in ACTIONS]
+            + [("exit     Exit", "red")])
+        try:
+            c = input(paint("\n  Choose > ", "bold")).strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            break
+        print()
+        if c in ("0", "exit", "quit", "q"):
+            break
+        action = pick(ACTIONS, c)
+        if action:
+            do(action)
+        else:
+            print("Not found. Type one of the words above.")
 
 
 def main():
     args = sys.argv[1:]
-    if args and args[0] in ("public", "tunnel"):
-        public_url_help()
+    if not args:
+        menu()
         return
-    start()
+    action = pick(ACTIONS, args[0])
+    if not action:
+        print("Words: " + ", ".join(w for w, _ in ACTIONS))
+        return
+    do(action)
 
 
 if __name__ == "__main__":

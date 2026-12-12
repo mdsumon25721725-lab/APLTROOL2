@@ -27,14 +27,16 @@ apl wifi               # Wi-Fi security check
 apl router             # router weak-point check (your own)
 apl network deepscan   # scan all 1024 ports, nmap-style
 apl network nmap       # install / run real nmap (own IP only)
-apl desktop            # APL Desktop - your own web control panel
-apl desktop public     # how to get a public (outside Wi-Fi) link
+apl desktop            # full GUI desktop, like Kali (VNC)
+apl desktop start      # start the desktop
+apl desktop stop       # stop the desktop
 apl update             # upgrade APL Tool
 apl list               # show all commands
 ```
 Inside any menu type a word (or its first letters) instead of a number.
 
 ## Notes
+- `apl desktop` needs a VNC viewer app (e.g. bVNC) to connect to.
 - Install the Termux:API app (F-Droid) for battery info, volume and sharing.
 - Bluetooth on/off and media keys need root or ADB permission on many phones.
   If Android refuses, the tool opens Bluetooth settings for you.
