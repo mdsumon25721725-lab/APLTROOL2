@@ -15,6 +15,7 @@ CODES = {"red": "31", "green": "32", "yellow": "33", "cyan": "36", "bold": "1", 
 DISPLAY = ":1"
 PORT = 5901
 VNC_DIR = os.path.expanduser("~/.vnc")
+HERE = os.path.dirname(os.path.realpath(__file__))
 
 PACKAGES = ["tigervnc", "xfce4", "xfce4-terminal", "mousepad", "xarchiver", "imagemagick"]
 EXTRA_TRY = ["chromium", "firefox"]  # best effort, not all devices/repos have these
@@ -110,17 +111,25 @@ def install():
     return True
 
 
+BUNDLED_WALLPAPER = os.path.join(HERE, "wallpaper.jpg")
+
+
 def write_apl_wallpaper():
-    """Make a simple APL-branded wallpaper using ImageMagick if available,
-    otherwise fall back to a solid colour background."""
-    png = os.path.join(VNC_DIR, "apl-wallpaper.png")
+    """Use your own wallpaper.jpg if it is included with APL Tool.
+    Otherwise draw a simple APL-branded wallpaper with ImageMagick,
+    or fall back to a solid colour background if neither is available."""
+    os.makedirs(VNC_DIR, exist_ok=True)
+    dest = os.path.join(VNC_DIR, "apl-wallpaper.png")
+    if os.path.exists(BUNDLED_WALLPAPER):
+        shutil.copyfile(BUNDLED_WALLPAPER, dest)
+        return dest
     if have("convert"):
         run(["convert", "-size", "1280x720", "xc:#0b0f14",
              "-gravity", "center", "-fill", "#00e5ff",
              "-pointsize", "90", "-annotate", "+0-20", "APL",
              "-fill", "#6b7786", "-pointsize", "22",
-             "-annotate", "+0+60", "DESKTOP", png], quiet=True)
-    return png if os.path.exists(png) else None
+             "-annotate", "+0+60", "DESKTOP", dest], quiet=True)
+    return dest if os.path.exists(dest) else None
 
 
 def set_xstartup():
