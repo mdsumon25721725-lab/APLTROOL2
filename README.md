@@ -28,6 +28,11 @@ apl router             # router weak-point check (your own)
 apl network deepscan   # scan all 1024 ports, nmap-style
 apl network nmap       # install / run real nmap (own IP only)
 apl desktop            # full GUI desktop, like Kali (VNC)
+apl security           # audit, antivirus, web & password test
+apl security audit     # Lynis system audit
+apl security virus     # ClamAV virus scan
+apl security web       # Nikto scan (your own website)
+apl security password  # John the Ripper (your own password)
 apl desktop start      # start the desktop
 apl desktop stop       # stop the desktop
 apl update             # upgrade APL Tool

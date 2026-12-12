@@ -158,5 +158,34 @@
         "Stop APL Desktop"
       ]
     ]
+  },
+  "security": {
+    "description": "Audit, antivirus, web & password test",
+    "entry": "security.py",
+    "aliases": [
+      "sec"
+    ],
+    "commands": [
+      [
+        "security",
+        "Security tools (own system only)"
+      ],
+      [
+        "security audit",
+        "System audit (Lynis)"
+      ],
+      [
+        "security virus",
+        "Virus scan (ClamAV)"
+      ],
+      [
+        "security web",
+        "Scan your own website (Nikto)"
+      ],
+      [
+        "security password",
+        "Test your own password (John)"
+      ]
+    ]
   }
 }
