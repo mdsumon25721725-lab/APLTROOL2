@@ -184,7 +184,7 @@
       ],
       [
         "security password",
-        "Test your own password (John)"
+        "Test password strength (Hashcat)"
       ]
     ]
   }

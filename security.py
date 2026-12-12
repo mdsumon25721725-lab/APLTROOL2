@@ -117,24 +117,85 @@ def web():
     subprocess.run(cmd + ["-h", target])
 
 
-def password():
-    if not ensure("john"):
-        return
-    box("JOHN THE RIPPER - PASSWORD STRENGTH", [
-        ("Test only hashes of YOUR OWN accounts.", "red"),
-        ("", None),
-        ("1. Put the hash in a text file, one", None),
-        ("   hash per line.", None),
-        ("2. This tool tries to crack it using", None),
-        ("   common wordlists, to show how weak", None),
-        ("   or strong the password is.", None),
+COMMON_PASSWORDS = {
+    "123456", "123456789", "qwerty", "password", "111111", "12345678",
+    "abc123", "1234567", "password1", "12345", "iloveyou", "admin",
+    "welcome", "monkey", "login", "princess", "qwerty123", "letmein",
+    "000000", "1234", "dragon", "sunshine", "master", "football",
+}
+
+
+def estimate_strength(pw):
+    import math
+    pool = 0
+    if any(c.islower() for c in pw):
+        pool += 26
+    if any(c.isupper() for c in pw):
+        pool += 26
+    if any(c.isdigit() for c in pw):
+        pool += 10
+    if any(not c.isalnum() for c in pw):
+        pool += 32
+    pool = pool or 1
+    bits = len(pw) * math.log2(pool)
+    guesses = 2 ** bits
+    per_second = 1_000_000_000  # a fast offline attack, as a rough reference
+    seconds = guesses / per_second
+    if pw.lower() in COMMON_PASSWORDS:
+        return 0, "Instantly (it's one of the most common passwords)"
+    for limit, label in [(1, "Instantly"), (60, "Seconds"), (3600, "Minutes"),
+                          (86400, "Hours"), (86400 * 30, "Days"),
+                          (86400 * 365, "Months"), (86400 * 365 * 100, "Years")]:
+        if seconds < limit:
+            return bits, label
+    return bits, "Centuries or more"
+
+
+def builtin_password_check():
+    import getpass
+    box("PASSWORD STRENGTH CHECK (built-in)", [
+        ("This checks the password on THIS device,", None),
+        ("nothing is sent anywhere.", "dim"),
     ])
-    path = input("  Path to the hash file: ").strip()
-    if not path:
-        print("  No file given.")
+    pw = getpass.getpass("  Type the password to test (hidden): ")
+    if not pw:
+        print("  No password given.")
         return
-    subprocess.run(["john", path])
-    print("  To see any cracked password: john --show " + path)
+    bits, label = estimate_strength(pw)
+    rating = "weak" if bits < 40 else "medium" if bits < 65 else "strong"
+    color = "red" if rating == "weak" else "yellow" if rating == "medium" else "green"
+    box("RESULT", [
+        (f"Length     : {len(pw)} characters", None),
+        (f"Rating     : {rating}", color),
+        (f"Rough time to crack: {label}", color),
+        ("", None),
+        ("Tip: use 12+ characters with mixed", "dim"),
+        ("letters, numbers and symbols.", "dim"),
+    ])
+
+
+def password():
+    if ensure("hashcat"):
+        box("HASHCAT - PASSWORD STRENGTH", [
+            ("Test only hashes of YOUR OWN accounts.", "red"),
+            ("", None),
+            ("1. Put the hash in a text file.", None),
+            ("2. Hashcat tries to crack it to show", None),
+            ("   how weak or strong it is.", None),
+            ("", None),
+            ("Example mode: 0 = MD5, 1000 = NTLM", "dim"),
+        ])
+        path = input("  Path to the hash file (Enter = skip, do a quick check instead): ").strip()
+        if path:
+            mode = input("  Hash mode number (Enter = 0 for MD5): ").strip() or "0"
+            wordlist = input("  Wordlist path (Enter = rockyou-style skip): ").strip()
+            cmd = ["hashcat", "-m", mode, "-a", "3", path]
+            if wordlist:
+                cmd = ["hashcat", "-m", mode, "-a", "0", path, wordlist]
+            subprocess.run(cmd)
+            print("  To see any cracked password: hashcat -m " + mode + " " + path + " --show")
+            return
+    builtin_password_check()
 
 
 ACTIONS = [
