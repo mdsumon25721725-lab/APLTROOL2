@@ -136,5 +136,22 @@
         "Scan my router"
       ]
     ]
+  },
+  "desktop": {
+    "description": "APL Desktop - web control panel",
+    "entry": "desktop.py",
+    "aliases": [
+      "dashboard"
+    ],
+    "commands": [
+      [
+        "desktop",
+        "APL Desktop - web control panel"
+      ],
+      [
+        "desktop public",
+        "Show how to get a public link"
+      ]
+    ]
   }
 }
