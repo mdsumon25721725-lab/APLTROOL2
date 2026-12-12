@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """APL Tool - one place for all your tools (for Termux).
 Usage:
-  apl              -> menu (pick a tool by serial number)
+  apl              -> menu (type a tool name and press Enter)
   apl list         -> show the command box
   apl update       -> upgrade APL Tool (new tools and fixes)
-  apl X            -> run a tool directly (example: apl netcheck)
+  apl NAME         -> run a tool (example: apl network)
+  apl NAME WORD    -> run one action (example: apl bluetooth on)
 """
 import json
 import os
 import subprocess
 import sys
 
-VERSION = "1.3"
+VERSION = "1.4"
 HERE = os.path.dirname(os.path.realpath(__file__))
 REGISTRY = os.path.join(HERE, "tools.json")
 HW = 50  # total width of the hash boxes (fits a phone screen)
@@ -89,25 +90,43 @@ def load_registry():
 
 def command_box(reg):
     lines = [hash_line(),
-             hash_row("COMMANDS      (run: apl <name>)"),
+             hash_row("COMMANDS    (type a name + Enter)"),
              hash_line()]
     out = [paint(x, "blue") for x in lines]
     for i, (name, info) in enumerate(reg.items(), 1):
         out.append(paint(hash_row(f"{i:>2}  {name:<9} {info['description']}"), "green"))
     out.append(paint(hash_line(), "blue"))
-    out.append(paint(hash_row(" U  apl update   upgrade APL Tool"), "yellow"))
+    out.append(paint(hash_row(" u  update      upgrade APL Tool"), "yellow"))
     out.append(paint(hash_row(" 0  exit"), "red"))
+    out.append(paint(hash_line(), "blue"))
+    out.append(paint(hash_row("Try:  apl network      apl bluetooth on"), "dim"))
     out.append(paint(hash_line(), "blue"))
     print("\n".join(out))
 
 
+def resolve(name, reg):
+    """Find a tool by name, alias, number or unique starting letters."""
+    name = name.strip().lower()
+    keys = list(reg)
+    if name.isdigit() and 1 <= int(name) <= len(keys):
+        return keys[int(name) - 1]
+    if name in reg:
+        return name
+    for key, info in reg.items():
+        if name in info.get("aliases", []):
+            return key
+    matches = [k for k in keys if k.startswith(name)] if name else []
+    return matches[0] if len(matches) == 1 else None
+
+
 def run(name, reg, args=()):
-    if name not in reg:
+    key = resolve(name, reg)
+    if key is None:
         print(f"No tool named '{name}'. See the list with: apl list")
         return
-    entry = os.path.join(HERE, reg[name]["entry"])
+    entry = os.path.join(HERE, reg[key]["entry"])
     if not os.path.exists(entry):
-        print(f"Tool file missing: {reg[name]['entry']}")
+        print(f"Tool file missing: {reg[key]['entry']}")
         print("Try: apl update")
         return
     subprocess.run([sys.executable, entry] + list(args))
@@ -127,26 +146,25 @@ def update():
 
 
 def menu(reg):
-    names = list(reg)
     while True:
         banner()
         command_box(reg)
         try:
-            c = input(paint("\n  Choose > ", "bold")).strip().lower()
+            c = input(paint("\n  Type a name > ", "bold")).strip().lower()
         except (EOFError, KeyboardInterrupt):
             print()
             break
-        if c == "0":
+        if c in ("0", "exit", "quit", "q"):
             print("Bye!")
             break
-        elif c == "u":
+        elif c in ("u", "update", "upgrade"):
             update()
             input("\nPress Enter to continue...")
-        elif c.isdigit() and 1 <= int(c) <= len(names):
-            run(names[int(c) - 1], reg)
+        elif resolve(c, reg):
+            run(c, reg)
             input("\nPress Enter to go back to the menu...")
         else:
-            input("Invalid choice. Press Enter...")
+            input("Not found. Press Enter...")
 
 
 def main():

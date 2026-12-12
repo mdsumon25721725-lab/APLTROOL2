@@ -71,7 +71,8 @@ def bt_power(turn_on):
     else:
         print(paint("  Android did not allow this.", "red"))
         print("  Without root or ADB, apps cannot switch Bluetooth.")
-        print("  Use option 1 to open Bluetooth settings instead.")
+        print("  Opening Bluetooth settings so you can tap it.")
+        open_settings()
 
 
 def get_volume():
@@ -146,46 +147,98 @@ def media_key(name, code):
         print("  Use your speaker buttons or the phone player.")
 
 
+ACTIONS = [
+    ("settings", "Open Bluetooth settings"),
+    ("on", "Bluetooth ON"),
+    ("off", "Bluetooth OFF"),
+    ("volume", "Volume menu"),
+    ("up", "Volume up"),
+    ("down", "Volume down"),
+    ("test", "Play sound test"),
+    ("play", "Play / Pause"),
+    ("next", "Next track"),
+    ("prev", "Previous track"),
+]
+
+def pick(items, c):
+    """Accept a word, a number, or unique starting letters."""
+    c = c.strip().lower()
+    words = [w for w, _ in items]
+    if c.isdigit() and 1 <= int(c) <= len(words):
+        return words[int(c) - 1]
+    if c in words:
+        return c
+    matches = [w for w in words if w.startswith(c)] if c else []
+    return matches[0] if len(matches) == 1 else None
+
+
+def step_volume(delta):
+    v = get_volume()
+    if not v:
+        need_api()
+        return
+    vol, mx = v
+    set_volume(max(0, min(mx, vol + delta)))
+    show_volume()
+
+
+def do(action, extra=None):
+    if action == "settings":
+        open_settings()
+    elif action == "on":
+        bt_power(True)
+    elif action == "off":
+        bt_power(False)
+    elif action == "volume":
+        if extra and extra.isdigit():
+            if set_volume(int(extra)):
+                show_volume()
+        else:
+            volume_menu()
+    elif action == "up":
+        step_volume(1)
+    elif action == "down":
+        step_volume(-1)
+    elif action == "test":
+        test_sound()
+    elif action == "play":
+        media_key("play/pause", 85)
+    elif action == "next":
+        media_key("next", 87)
+    elif action == "prev":
+        media_key("previous", 88)
+
+
 def menu():
     while True:
         print()
-        box("SPEAKER CONTROL", [
-            ("1  Open Bluetooth settings (pair/connect)", "green"),
-            ("2  Bluetooth ON", "green"),
-            ("3  Bluetooth OFF", "green"),
-            ("4  Volume", "green"),
-            ("5  Play sound test", "green"),
-            ("6  Play / Pause", "green"),
-            ("7  Next track", "green"),
-            ("8  Previous track", "green"),
-            ("0  Exit", "red"),
-        ])
+        box("BLUETOOTH - type a word", [(f"{w:<9}{label}", "green") for w, label in ACTIONS]
+            + [("exit     Exit", "red")])
         try:
-            c = input(paint("\n  Choose > ", "bold")).strip()
+            c = input(paint("\n  Choose > ", "bold")).strip().lower()
         except (EOFError, KeyboardInterrupt):
             break
         print()
-        if c == "1":
-            open_settings()
-        elif c == "2":
-            bt_power(True)
-        elif c == "3":
-            bt_power(False)
-        elif c == "4":
-            volume_menu()
-        elif c == "5":
-            test_sound()
-        elif c == "6":
-            media_key("play/pause", 85)
-        elif c == "7":
-            media_key("next", 87)
-        elif c == "8":
-            media_key("previous", 88)
-        elif c == "0":
+        if c in ("0", "exit", "quit", "q"):
             break
+        action = pick(ACTIONS, c)
+        if action:
+            do(action)
         else:
-            print("Invalid choice.")
+            print("Not found. Type one of the words above.")
+
+
+def main():
+    args = sys.argv[1:]
+    if not args:
+        menu()
+        return
+    action = pick(ACTIONS, args[0])
+    if not action:
+        print("Words: " + ", ".join(w for w, _ in ACTIONS))
+        return
+    do(action, args[1] if len(args) > 1 else None)
 
 
 if __name__ == "__main__":
-    menu()
+    main()

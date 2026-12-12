@@ -280,37 +280,61 @@ def full_report():
     health_check()
 
 
+ACTIONS = [
+    ("full", "Full report"),
+    ("battery", "Battery"),
+    ("storage", "Storage"),
+    ("memory", "Memory and CPU"),
+    ("health", "Quick health check"),
+]
+
+def pick(items, c):
+    """Accept a word, a number, or unique starting letters."""
+    c = c.strip().lower()
+    words = [w for w, _ in items]
+    if c.isdigit() and 1 <= int(c) <= len(words):
+        return words[int(c) - 1]
+    if c in words:
+        return c
+    matches = [w for w in words if w.startswith(c)] if c else []
+    return matches[0] if len(matches) == 1 else None
+
+
+def do(action):
+    {"full": full_report, "battery": show_battery, "storage": show_storage,
+     "memory": show_memory_cpu, "health": health_check}[action]()
+
+
 def menu():
     while True:
         print()
-        box("DEVINFO - PHONE HEALTH", [
-            ("1  Full report", "green"),
-            ("2  Battery", "green"),
-            ("3  Storage", "green"),
-            ("4  Memory and CPU", "green"),
-            ("5  Quick health check", "green"),
-            ("0  Exit", "red"),
-        ])
+        box("PHONE HEALTH - type a word", [(f"{w:<9}{label}", "green") for w, label in ACTIONS]
+            + [("exit     Exit", "red")])
         try:
-            c = input(paint("\n  Choose > ", "bold")).strip()
+            c = input(paint("\n  Choose > ", "bold")).strip().lower()
         except (EOFError, KeyboardInterrupt):
             break
         print()
-        if c == "1":
-            full_report()
-        elif c == "2":
-            show_battery()
-        elif c == "3":
-            show_storage()
-        elif c == "4":
-            show_memory_cpu()
-        elif c == "5":
-            health_check()
-        elif c == "0":
+        if c in ("0", "exit", "quit", "q"):
             break
+        action = pick(ACTIONS, c)
+        if action:
+            do(action)
         else:
-            print("Invalid choice.")
+            print("Not found. Type one of the words above.")
+
+
+def main():
+    args = sys.argv[1:]
+    if not args:
+        menu()
+        return
+    action = pick(ACTIONS, args[0])
+    if not action:
+        print("Words: " + ", ".join(w for w, _ in ACTIONS))
+        return
+    do(action)
 
 
 if __name__ == "__main__":
-    menu()
+    main()

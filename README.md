@@ -10,25 +10,32 @@ cd APLTROOL2
 bash install.sh
 ```
 
-## Usage
+## Commands
 ```
-apl              # logo + command box, enter a number to run a tool
-apl list         # show the command box
-apl netcheck     # network check (ports, devices, ping, DNS)
-apl devinfo      # phone health and hardware info
-apl speaker      # Bluetooth speaker / sound control
-apl files        # send and receive files (Bluetooth, Wi-Fi, USB help)
-apl update       # upgrade APL Tool (new tools and fixes)
+apl                  # logo + command box (type a tool name + Enter)
+apl network          # ports, devices, ping, DNS     (aliases: net, netcheck)
+apl phone            # phone health and hardware     (aliases: info, devinfo)
+apl bluetooth        # Bluetooth speaker control     (aliases: bt, speaker)
+apl files            # send and receive files
+apl speed            # internet speed test
+apl update           # upgrade APL Tool (new tools and fixes)
+apl list             # show the command box
 ```
 
-## Included tools
-1. netcheck - network check (ports, devices, ping, DNS)
-2. devinfo - phone health (battery, storage, RAM, CPU, health check)
-3. speaker - volume, sound test, media keys, Bluetooth on/off
-4. files - send/receive files: Bluetooth share, Wi-Fi/hotspot, USB help
+## Quick actions (no menu)
+```
+apl network ip        apl network devices     apl network ping
+apl phone battery     apl phone health        apl phone storage
+apl bluetooth on      apl bluetooth off       apl bluetooth up
+apl bluetooth down    apl bluetooth volume 8  apl bluetooth test
+apl files received    apl files share         apl files receive
+```
+Inside any menu you can type a word (or just its first letters) instead of a number.
 
-Install the Termux:API app (F-Droid) for battery info and volume control.
-Bluetooth on/off and media keys need root or ADB permission on many phones.
+## Notes
+- Install the Termux:API app (F-Droid) for battery info, volume and sharing.
+- Bluetooth on/off and media keys need root or ADB permission on many phones.
+  If Android refuses, the tool opens Bluetooth settings for you.
 
 ## Adding a new tool
 1. Add the tool file to the repo

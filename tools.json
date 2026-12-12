@@ -1,18 +1,27 @@
 {
-  "netcheck": {
+  "network": {
     "description": "Ports, devices, ping, DNS",
-    "entry": "tools/netcheck/netcheck.py"
+    "entry": "network.py",
+    "aliases": ["net", "netcheck"]
   },
-  "devinfo": {
+  "phone": {
     "description": "Phone health and hardware",
-    "entry": "devinfo.py"
+    "entry": "devinfo.py",
+    "aliases": ["info", "devinfo"]
   },
-  "speaker": {
+  "bluetooth": {
     "description": "Bluetooth speaker control",
-    "entry": "speaker.py"
+    "entry": "speaker.py",
+    "aliases": ["bt", "speaker"]
   },
   "files": {
     "description": "Send and receive files",
-    "entry": "files.py"
+    "entry": "files.py",
+    "aliases": ["file"]
+  },
+  "speed": {
+    "description": "Internet speed test",
+    "entry": "speed.py",
+    "aliases": ["speedtest"]
   }
 }

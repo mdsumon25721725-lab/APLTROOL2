@@ -435,43 +435,64 @@ def usb_help():
 
 # ---------- menu ----------
 
+ACTIONS = [
+    ("setup", "Setup storage access (first)"),
+    ("browse", "Browse my files"),
+    ("send", "Send a file (Bluetooth/share)"),
+    ("received", "Received files"),
+    ("share", "Wi-Fi: share a folder"),
+    ("receive", "Wi-Fi: get files"),
+    ("usb", "USB cable help and check"),
+]
+
+def pick(items, c):
+    """Accept a word, a number, or unique starting letters."""
+    c = c.strip().lower()
+    words = [w for w, _ in items]
+    if c.isdigit() and 1 <= int(c) <= len(words):
+        return words[int(c) - 1]
+    if c in words:
+        return c
+    matches = [w for w in words if w.startswith(c)] if c else []
+    return matches[0] if len(matches) == 1 else None
+
+
+def do(action):
+    {"setup": setup_storage, "browse": browse_files, "send": send_file,
+     "received": received_files, "share": wifi_send, "receive": wifi_receive,
+     "usb": usb_help}[action]()
+
+
 def menu():
     while True:
         print()
-        box("FILES SETUP", [
-            ("1  Setup storage access (do this first)", "yellow"),
-            ("2  Browse my files", "green"),
-            ("3  Send a file (Bluetooth / share)", "green"),
-            ("4  Received files", "green"),
-            ("5  Wi-Fi send (share a folder)", "green"),
-            ("6  Wi-Fi receive (get files)", "green"),
-            ("7  USB cable help and check", "green"),
-            ("0  Exit", "red"),
-        ])
+        box("FILES - type a word", [(f"{w:<9}{label}", "green") for w, label in ACTIONS]
+            + [("exit     Exit", "red")])
         try:
-            c = input(paint("\n  Choose > ", "bold")).strip()
+            c = input(paint("\n  Choose > ", "bold")).strip().lower()
         except (EOFError, KeyboardInterrupt):
             break
         print()
-        if c == "1":
-            setup_storage()
-        elif c == "2":
-            browse_files()
-        elif c == "3":
-            send_file()
-        elif c == "4":
-            received_files()
-        elif c == "5":
-            wifi_send()
-        elif c == "6":
-            wifi_receive()
-        elif c == "7":
-            usb_help()
-        elif c == "0":
+        if c in ("0", "exit", "quit", "q"):
             break
+        action = pick(ACTIONS, c)
+        if action:
+            do(action)
         else:
-            print("Invalid choice.")
+            print("Not found. Type one of the words above.")
+
+
+def main():
+    args = sys.argv[1:]
+    if not args:
+        menu()
+        return
+    action = pick(ACTIONS, args[0])
+    if not action:
+        print("Words: " + ", ".join(w for w, _ in ACTIONS))
+        return
+    do(action)
 
 
 if __name__ == "__main__":
-    menu()
+    main()
