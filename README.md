@@ -1,6 +1,6 @@
-# APL Tool
+# APLTROOL2
 
-One place for all your tools in Termux. Install APL Tool once and every tool is included.
+One place for all your tools in Termux. Install once and every tool is included.
 
 ## Install
 ```
@@ -12,18 +12,21 @@ bash install.sh
 
 ## Usage
 ```
-apl              # menu with serial numbers, enter a number to run a tool
-apl list         # list tools
-apl netcheck     # run a tool directly
+apl              # logo + command box, enter a number to run a tool
+apl list         # show the command box
+apl netcheck     # network check (ports, devices, ping, DNS)
 apl devinfo      # phone health and hardware info
+apl speaker      # Bluetooth speaker / sound control
 apl update       # upgrade APL Tool (new tools and fixes)
 ```
 
 ## Included tools
 1. netcheck - network check (ports, devices, ping, DNS)
 2. devinfo - phone health (battery, storage, RAM, CPU, health check)
+3. speaker - volume, sound test, media keys, Bluetooth on/off
 
-For battery details install the Termux:API app (F-Droid) as well.
+Install the Termux:API app (F-Droid) for battery info and volume control.
+Bluetooth on/off and media keys need root or ADB permission on many phones.
 
 ## Adding a new tool
 1. Add the tool file to the repo

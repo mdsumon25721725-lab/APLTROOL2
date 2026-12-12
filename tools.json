@@ -6,5 +6,9 @@
   "devinfo": {
     "description": "Phone health and hardware",
     "entry": "devinfo.py"
+  },
+  "speaker": {
+    "description": "Bluetooth speaker control",
+    "entry": "speaker.py"
   }
 }

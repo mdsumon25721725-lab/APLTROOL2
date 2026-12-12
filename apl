@@ -2,7 +2,7 @@
 """APL Tool - one place for all your tools (for Termux).
 Usage:
   apl              -> menu (pick a tool by serial number)
-  apl list         -> list all tools
+  apl list         -> show the command box
   apl update       -> upgrade APL Tool (new tools and fixes)
   apl X            -> run a tool directly (example: apl netcheck)
 """
@@ -11,22 +11,34 @@ import os
 import subprocess
 import sys
 
-VERSION = "1.1"
+VERSION = "1.2"
 HERE = os.path.dirname(os.path.realpath(__file__))
 REGISTRY = os.path.join(HERE, "tools.json")
-W = 46  # inner width of the boxes (fits a phone screen)
+HW = 50  # total width of the hash boxes (fits a phone screen)
+IN = HW - 6  # text width inside a hash row
 USE_COLOR = sys.stdout.isatty()
 
-CODES = {"red": "31", "green": "32", "yellow": "33", "blue": "34",
-         "magenta": "35", "cyan": "36", "bold": "1", "dim": "2"}
+CODES = {"red": "31", "green": "32", "yellow": "33", "blue": "94",
+         "cyan": "36", "bold": "1", "dim": "2"}
 
-LOGO = r"""
-    _    ____  _
-   / \  |  _ \| |
-  / _ \ | |_) | |
- / ___ \|  __/| |___
-/_/   \_\_|   |_____|
-"""
+LETTER_A = ["  .d88b.  ",
+            " d8P  Y8b ",
+            " 88    88 ",
+            " 88888888 ",
+            " 88    88 ",
+            " 88    88 "]
+LETTER_P = ["888888b. ",
+            "88    88 ",
+            "88    88 ",
+            "888888P' ",
+            "88       ",
+            "88       "]
+LETTER_L = ["88        ",
+            "88        ",
+            "88        ",
+            "88        ",
+            "88        ",
+            "88888888  "]
 
 
 def paint(text, color):
@@ -35,39 +47,58 @@ def paint(text, color):
     return f"\033[{CODES[color]}m{text}\033[0m"
 
 
-def fit(text):
-    text = text if len(text) <= W - 2 else text[:W - 5] + "..."
-    return text.ljust(W - 2)
+def hash_line():
+    return "#" * HW
 
 
-def top():
-    print(paint("╔" + "═" * W + "╗", "cyan"))
+def hash_row(text=""):
+    text = text if len(text) <= IN else text[:IN - 3] + "..."
+    return "##  " + text.ljust(IN) + "##"
 
 
-def mid():
-    print(paint("╠" + "═" * W + "╣", "cyan"))
+def logo_lines():
+    inner = HW - 4
+    lines = []
+    for a, p, l in zip(LETTER_A, LETTER_P, LETTER_L):
+        lines.append("##" + (a + "   " + p + "   " + l).center(inner) + "##")
+    return lines
 
 
-def bottom():
-    print(paint("╚" + "═" * W + "╝", "cyan"))
-
-
-def row(text="", color=None):
-    print(paint("║", "cyan") + " " + paint(fit(text), color) + " " + paint("║", "cyan"))
+def bottom_border(label="APLTROOL2"):
+    mid = f" {label} "
+    left = (HW - 10 - len(mid)) // 2
+    right = HW - 10 - len(mid) - left
+    return "#### " + "#" * left + mid + "#" * right + " ####"
 
 
 def banner():
     if USE_COLOR:
         os.system("clear")
-    print(paint(LOGO, "cyan"))
-    print(paint("      T  O  O  L   M  A  N  A  G  E  R", "bold"))
-    print(paint(f"      version {VERSION}  |  type 'apl' to start", "dim"))
-    print()
+    blank = "##" + " " * (HW - 4) + "##"
+    out = [hash_line(), blank] + logo_lines() + [blank]
+    out.append("##" + f"TOOL MANAGER   v{VERSION}".center(HW - 4) + "##")
+    out.append(blank)
+    out.append(bottom_border())
+    print(paint("\n".join(out), "blue"))
 
 
 def load_registry():
     with open(REGISTRY, encoding="utf-8") as f:
         return json.load(f)
+
+
+def command_box(reg):
+    lines = [hash_line(),
+             hash_row("COMMANDS      (run: apl <name>)"),
+             hash_line()]
+    out = [paint(x, "blue") for x in lines]
+    for i, (name, info) in enumerate(reg.items(), 1):
+        out.append(paint(hash_row(f"{i:>2}  {name:<9} {info['description']}"), "green"))
+    out.append(paint(hash_line(), "blue"))
+    out.append(paint(hash_row(" U  apl update   upgrade APL Tool"), "yellow"))
+    out.append(paint(hash_row(" 0  exit"), "red"))
+    out.append(paint(hash_line(), "blue"))
+    print("\n".join(out))
 
 
 def run(name, reg, args=()):
@@ -82,21 +113,13 @@ def run(name, reg, args=()):
     subprocess.run([sys.executable, entry] + list(args))
 
 
-def show_list(reg):
-    top()
-    row("  #  TOOL       DESCRIPTION", "bold")
-    mid()
-    for i, (name, info) in enumerate(reg.items(), 1):
-        row(f"{i:>3}  {name:<9}  {info['description']}", "green")
-    mid()
-    row("  U  Upgrade APL Tool", "yellow")
-    row("  0  Exit", "red")
-    bottom()
-
-
 def update():
     print(paint("\nUpgrading APL Tool ...", "yellow"))
     r = subprocess.run(["git", "-C", HERE, "pull"])
+    try:
+        os.chmod(os.path.join(HERE, "apl"), 0o755)
+    except OSError:
+        pass
     if r.returncode == 0:
         print(paint("Done. Restart apl to use the new version.", "green"))
     else:
@@ -107,8 +130,12 @@ def menu(reg):
     names = list(reg)
     while True:
         banner()
-        show_list(reg)
-        c = input(paint("\n  Choose > ", "bold")).strip().lower()
+        command_box(reg)
+        try:
+            c = input(paint("\n  Choose > ", "bold")).strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
         if c == "0":
             print("Bye!")
             break
@@ -127,8 +154,11 @@ def main():
     args = sys.argv[1:]
     if not args:
         menu(reg)
+    elif args[0] == "intro":
+        banner()
+        command_box(reg)
     elif args[0] in ("list", "ls"):
-        show_list(reg)
+        command_box(reg)
     elif args[0] in ("update", "upgrade"):
         update()
     elif args[0] in ("help", "-h", "--help"):
