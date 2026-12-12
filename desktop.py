@@ -83,6 +83,9 @@ def install():
     if have("vncserver") and have("xfce4-session"):
         print(paint("  Core desktop is already installed.", "green"))
     else:
+        print("  Adding the X11 package repo (needed for the desktop) ...")
+        run(["pkg", "install", "-y", "x11-repo"], quiet=True)
+        run(["pkg", "update", "-y"], quiet=True)
         print("  Installing desktop packages (this can take a few minutes) ...")
         ok = run(["pkg", "install", "-y"] + PACKAGES)
         if not ok:
