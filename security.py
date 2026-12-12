@@ -3,6 +3,7 @@
 Lynis (system audit), ClamAV (virus scan), Nikto (your own website),
 John the Ripper (your own password strength). Installs tools on first use."""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -72,8 +73,37 @@ def virus():
     subprocess.run(["clamscan", "-r", "--bell", "-i", path])
 
 
+NIKTO_DIR = os.path.expanduser("~/.apl-security/nikto")
+NIKTO_SCRIPT = os.path.join(NIKTO_DIR, "program.pl")
+
+
+def ensure_nikto():
+    if have("nikto"):
+        return ["nikto"]
+    if os.path.exists(NIKTO_SCRIPT):
+        return ["perl", NIKTO_SCRIPT]
+    print("  nikto is not a Termux package. Getting it from its own")
+    print("  GitHub repo instead (same tool, different install method).")
+    if not ensure("perl"):
+        return None
+    if not ensure("git"):
+        return None
+    os.makedirs(os.path.dirname(NIKTO_DIR), exist_ok=True)
+    print("  Downloading nikto ...")
+    if not run(["git", "clone", "--depth", "1",
+                "https://github.com/sullo/nikto.git", NIKTO_DIR]):
+        print(paint("  Download failed. Check your internet.", "red"))
+        return None
+    real = os.path.join(NIKTO_DIR, "program", "nikto.pl")
+    if os.path.exists(real):
+        os.symlink(real, NIKTO_SCRIPT) if not os.path.exists(NIKTO_SCRIPT) else None
+        return ["perl", real]
+    return None
+
+
 def web():
-    if not ensure("nikto"):
+    cmd = ensure_nikto()
+    if not cmd:
         return
     box("NIKTO - WEBSITE SCAN", [
         ("Scan only a website YOU own or run.", "red"),
@@ -84,7 +114,7 @@ def web():
     if not target:
         print("  No address given.")
         return
-    subprocess.run(["nikto", "-h", target])
+    subprocess.run(cmd + ["-h", target])
 
 
 def password():
