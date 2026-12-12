@@ -16,7 +16,7 @@ DISPLAY = ":1"
 PORT = 5901
 VNC_DIR = os.path.expanduser("~/.vnc")
 
-PACKAGES = ["tigervnc", "xfce4", "xfce4-terminal", "mousepad", "xarchiver"]
+PACKAGES = ["tigervnc", "xfce4", "xfce4-terminal", "mousepad", "xarchiver", "imagemagick"]
 EXTRA_TRY = ["chromium", "firefox"]  # best effort, not all devices/repos have these
 
 
@@ -103,6 +103,10 @@ def install():
             print(paint("  No in-desktop browser available on this device.", "yellow"))
             print("  You can still use your phone's own browser app")
             print("  side by side with the desktop.")
+    if not have("convert"):
+        print("  Adding the wallpaper tool (imagemagick) ...")
+        run(["pkg", "install", "-y", "imagemagick"], quiet=True)
+    write_apl_wallpaper()
     return True
 
 
@@ -123,15 +127,36 @@ def set_xstartup():
     os.makedirs(VNC_DIR, exist_ok=True)
     wallpaper = write_apl_wallpaper()
     path = os.path.join(VNC_DIR, "xstartup")
+    apply_script = os.path.join(VNC_DIR, "apply-wallpaper.sh")
     lines = ["#!/data/data/com.termux/files/usr/bin/sh"]
-    if wallpaper:
-        lines.append(f'xsetroot -solid "#0b0f14" &')
-        lines.append(f'(sleep 2 && xfconf-query -c xfce4-desktop -p '
-                      f'/backdrop/screen0/monitor0/workspace0/last-image '
-                      f'-s "{wallpaper}" 2>/dev/null) &')
-    else:
-        lines.append('xsetroot -solid "#0b0f14" &')
+    lines.append('xsetroot -solid "#0b0f14" &')
     lines.append("xfce4-session &")
+    if wallpaper:
+        with open(apply_script, "w") as f:
+            f.write(
+                "#!/data/data/com.termux/files/usr/bin/sh\n"
+                "# Wait for the desktop to be ready, then paint the APL wallpaper\n"
+                "# on every monitor/workspace property xfdesktop exposes.\n"
+                "for i in $(seq 1 20); do\n"
+                "  pgrep -x xfdesktop >/dev/null 2>&1 && break\n"
+                "  sleep 1\n"
+                "done\n"
+                "sleep 2\n"
+                f'PROPS=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep last-image)\n'
+                'if [ -z "$PROPS" ]; then\n'
+                '  PROPS="/backdrop/screen0/monitor0/workspace0/last-image\n'
+                '/backdrop/screen0/monitorVNC-0/workspace0/last-image"\n'
+                "fi\n"
+                'echo "$PROPS" | while read -r PROP; do\n'
+                '  [ -z "$PROP" ] && continue\n'
+                f'  xfconf-query -c xfce4-desktop -p "$PROP" -s "{wallpaper}" 2>/dev/null\n'
+                '  STYLEPROP=$(echo "$PROP" | sed "s/last-image/image-style/")\n'
+                '  xfconf-query -c xfce4-desktop -p "$STYLEPROP" -s 5 2>/dev/null\n'
+                "done\n"
+                "xfdesktop --reload 2>/dev/null\n"
+            )
+        os.chmod(apply_script, 0o755)
+        lines.append(f'"{apply_script}" &')
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
     os.chmod(path, 0o755)
