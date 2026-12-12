@@ -112,13 +112,14 @@ ACTIONS = [
     ("ip", "Show my local and public IP"),
     ("ports", "Port scan (local IP)"),
     ("public", "Port scan (my own public IP)"),
-    ("devices", "Scan devices on my Wi-Fi"),
+    ("scan", "Scan devices on my Wi-Fi"),
     ("ping", "Ping and DNS check"),
 ]
 
 def pick(items, c):
     """Accept a word, a number, or unique starting letters."""
     c = c.strip().lower()
+    c = {"devices": "scan", "device": "scan"}.get(c, c)
     words = [w for w, _ in items]
     if c.isdigit() and 1 <= int(c) <= len(words):
         return words[int(c) - 1]
@@ -140,7 +141,7 @@ def do(action):
             port_scan(pub)
         else:
             print("Could not find public IP. Check your internet.")
-    elif action == "devices":
+    elif action == "scan":
         device_scan()
     elif action == "ping":
         connectivity_check()
@@ -176,7 +177,7 @@ def main():
     if not action:
         print("Words: " + ", ".join(w for w, _ in ACTIONS))
         return
-    if action in ("ports", "public", "devices"):
+    if action in ("ports", "public", "scan"):
         print("Scan only your own network and your own devices.")
     do(action)
 

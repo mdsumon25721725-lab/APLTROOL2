@@ -12,25 +12,21 @@ bash install.sh
 
 ## Commands
 ```
-apl                  # logo + command box (type a tool name + Enter)
-apl network          # ports, devices, ping, DNS     (aliases: net, netcheck)
-apl phone            # phone health and hardware     (aliases: info, devinfo)
-apl bluetooth        # Bluetooth speaker control     (aliases: bt, speaker)
-apl files            # send and receive files
-apl speed            # internet speed test
-apl update           # upgrade APL Tool (new tools and fixes)
-apl list             # show the command box
+apl                    # logo + commands, type a command and press Enter
+apl network            # network tools         (aliases: net, netcheck)
+apl network scan       # scan my Wi-Fi devices
+apl network ports      # port scan my phone
+apl phone              # phone health          (aliases: info, devinfo)
+apl phone battery      # battery level and health
+apl bluetooth          # Bluetooth + speaker   (aliases: bt, speaker)
+apl bluetooth on       # turn Bluetooth ON  (off, up, down, test ...)
+apl files              # send and receive files
+apl files receive      # get files over Wi-Fi
+apl speed              # internet speed test
+apl update             # upgrade APL Tool
+apl list               # show all commands
 ```
-
-## Quick actions (no menu)
-```
-apl network ip        apl network devices     apl network ping
-apl phone battery     apl phone health        apl phone storage
-apl bluetooth on      apl bluetooth off       apl bluetooth up
-apl bluetooth down    apl bluetooth volume 8  apl bluetooth test
-apl files received    apl files share         apl files receive
-```
-Inside any menu you can type a word (or just its first letters) instead of a number.
+Inside any menu type a word (or its first letters) instead of a number.
 
 ## Notes
 - Install the Termux:API app (F-Droid) for battery info, volume and sharing.

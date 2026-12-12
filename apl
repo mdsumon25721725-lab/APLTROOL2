@@ -1,45 +1,54 @@
 #!/usr/bin/env python3
 """APL Tool - one place for all your tools (for Termux).
 Usage:
-  apl              -> menu (type a tool name and press Enter)
-  apl list         -> show the command box
-  apl update       -> upgrade APL Tool (new tools and fixes)
-  apl NAME         -> run a tool (example: apl network)
-  apl NAME WORD    -> run one action (example: apl bluetooth on)
+  apl                   -> home screen (type a command and press Enter)
+  apl list              -> show all commands
+  apl update            -> upgrade APL Tool (new tools and fixes)
+  apl NAME              -> open a tool (example: apl network)
+  apl NAME WORD         -> run one action (example: apl network scan)
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 
-VERSION = "1.4"
+VERSION = "1.5"
 HERE = os.path.dirname(os.path.realpath(__file__))
 REGISTRY = os.path.join(HERE, "tools.json")
-HW = 50  # total width of the hash boxes (fits a phone screen)
-IN = HW - 6  # text width inside a hash row
 USE_COLOR = sys.stdout.isatty()
 
 CODES = {"red": "31", "green": "32", "yellow": "33", "blue": "94",
          "cyan": "36", "bold": "1", "dim": "2"}
 
-LETTER_A = ["  .d88b.  ",
-            " d8P  Y8b ",
-            " 88    88 ",
-            " 88888888 ",
-            " 88    88 ",
-            " 88    88 "]
-LETTER_P = ["888888b. ",
-            "88    88 ",
-            "88    88 ",
-            "888888P' ",
-            "88       ",
-            "88       "]
-LETTER_L = ["88        ",
-            "88        ",
-            "88        ",
-            "88        ",
-            "88        ",
-            "88888888  "]
+BIG_A = ["        db        ",
+         "       d88b       ",
+         "      d8''8b      ",
+         "     d8'  '8b     ",
+         "    d8YaaaaY8b    ",
+         "   d8''''''''8b   ",
+         "  d8'        '8b  ",
+         " d8'          '8b "]
+BIG_P = ["888888db  ",
+         "88     88 ",
+         "88     88 ",
+         "88    d88 ",
+         "888888'   ",
+         "88        ",
+         "88        ",
+         "88        "]
+BIG_L = ["88        ",
+         "88        ",
+         "88        ",
+         "88        ",
+         "88        ",
+         "88        ",
+         "88        ",
+         "8888888888"]
+
+
+def term_width():
+    return shutil.get_terminal_size((80, 24)).columns
 
 
 def paint(text, color):
@@ -48,39 +57,31 @@ def paint(text, color):
     return f"\033[{CODES[color]}m{text}\033[0m"
 
 
-def hash_line():
-    return "#" * HW
-
-
-def hash_row(text=""):
-    text = text if len(text) <= IN else text[:IN - 3] + "..."
-    return "##  " + text.ljust(IN) + "##"
-
-
-def logo_lines():
-    inner = HW - 4
-    lines = []
-    for a, p, l in zip(LETTER_A, LETTER_P, LETTER_L):
-        lines.append("##" + (a + "   " + p + "   " + l).center(inner) + "##")
-    return lines
-
-
-def bottom_border(label="APLTROOL2"):
-    mid = f" {label} "
-    left = (HW - 10 - len(mid)) // 2
-    right = HW - 10 - len(mid) - left
-    return "#### " + "#" * left + mid + "#" * right + " ####"
+def logo_lines(hw):
+    """Big APL logo inside a ## frame of total width hw."""
+    inner = hw - 4
+    blank = "##" + " " * inner + "##"
+    out = ["#" * hw, blank]
+    if hw >= 52:
+        for a, p, l in zip(BIG_A, BIG_P, BIG_L):
+            out.append("##" + (a + "   " + p + "   " + l).center(inner) + "##")
+    else:
+        out.append("##" + "A  P  L".center(inner) + "##")
+    out.append(blank)
+    out.append("##" + f"TOOL MANAGER  v{VERSION}".center(inner) + "##")
+    out.append(blank)
+    label = " APLTROOL2 "
+    left = (hw - 10 - len(label)) // 2
+    right = hw - 10 - len(label) - left
+    out.append("#### " + "#" * left + label + "#" * right + " ####")
+    return out
 
 
 def banner():
     if USE_COLOR:
         os.system("clear")
-    blank = "##" + " " * (HW - 4) + "##"
-    out = [hash_line(), blank] + logo_lines() + [blank]
-    out.append("##" + f"TOOL MANAGER   v{VERSION}".center(HW - 4) + "##")
-    out.append(blank)
-    out.append(bottom_border())
-    print(paint("\n".join(out), "blue"))
+    hw = 52 if term_width() >= 52 else max(30, term_width() - 1)
+    print(paint("\n".join(logo_lines(hw)), "blue"))
 
 
 def load_registry():
@@ -88,41 +89,50 @@ def load_registry():
         return json.load(f)
 
 
-def command_box(reg):
-    lines = [hash_line(),
-             hash_row("COMMANDS    (type a name + Enter)"),
-             hash_line()]
-    out = [paint(x, "blue") for x in lines]
-    for i, (name, info) in enumerate(reg.items(), 1):
-        out.append(paint(hash_row(f"{i:>2}  {name:<9} {info['description']}"), "green"))
-    out.append(paint(hash_line(), "blue"))
-    out.append(paint(hash_row(" u  update      upgrade APL Tool"), "yellow"))
-    out.append(paint(hash_row(" 0  exit"), "red"))
-    out.append(paint(hash_line(), "blue"))
-    out.append(paint(hash_row("Try:  apl network      apl bluetooth on"), "dim"))
-    out.append(paint(hash_line(), "blue"))
-    print("\n".join(out))
+def all_commands(reg):
+    rows = []
+    for name, info in reg.items():
+        cmds = info.get("commands") or [[name, info["description"]]]
+        rows.extend(cmds)
+    rows.append(["update", "Upgrade APL Tool"])
+    return rows
+
+
+def show_commands(reg, header="[+] Commands:"):
+    limit = term_width() - 1
+    print()
+    print(paint(header, "green"))
+    for cmd, desc in all_commands(reg):
+        line = f"[+] {('apl ' + cmd):<20} # {desc}"
+        print(paint(line[:limit], "green"))
+
+
+def home(reg, installed=False):
+    banner()
+    print()
+    if installed:
+        print(paint("[=] APL Tool installed successfully", "green"))
+        show_commands(reg, "[+] To start APL, type:")
+    else:
+        show_commands(reg)
 
 
 def resolve(name, reg):
-    """Find a tool by name, alias, number or unique starting letters."""
+    """Find a tool by name, alias or unique starting letters."""
     name = name.strip().lower()
-    keys = list(reg)
-    if name.isdigit() and 1 <= int(name) <= len(keys):
-        return keys[int(name) - 1]
     if name in reg:
         return name
     for key, info in reg.items():
         if name in info.get("aliases", []):
             return key
-    matches = [k for k in keys if k.startswith(name)] if name else []
+    matches = [k for k in reg if k.startswith(name)] if name else []
     return matches[0] if len(matches) == 1 else None
 
 
 def run(name, reg, args=()):
     key = resolve(name, reg)
     if key is None:
-        print(f"No tool named '{name}'. See the list with: apl list")
+        print(f"No tool named '{name}'. See all commands with: apl list")
         return
     entry = os.path.join(HERE, reg[key]["entry"])
     if not os.path.exists(entry):
@@ -147,24 +157,28 @@ def update():
 
 def menu(reg):
     while True:
-        banner()
-        command_box(reg)
+        home(reg)
         try:
-            c = input(paint("\n  Type a name > ", "bold")).strip().lower()
+            text = input(paint("\n[?] Type a command > ", "bold")).strip().lower()
         except (EOFError, KeyboardInterrupt):
             print()
             break
-        if c in ("0", "exit", "quit", "q"):
+        parts = text.split()
+        if parts and parts[0] == "apl":
+            parts = parts[1:]
+        if not parts:
+            continue
+        if parts[0] in ("0", "exit", "quit", "q"):
             print("Bye!")
             break
-        elif c in ("u", "update", "upgrade"):
+        if parts[0] in ("u", "update", "upgrade"):
             update()
             input("\nPress Enter to continue...")
-        elif resolve(c, reg):
-            run(c, reg)
-            input("\nPress Enter to go back to the menu...")
+        elif resolve(parts[0], reg):
+            run(parts[0], reg, parts[1:])
+            input("\nPress Enter to go back...")
         else:
-            input("Not found. Press Enter...")
+            input("Command not found. Press Enter...")
 
 
 def main():
@@ -173,10 +187,11 @@ def main():
     if not args:
         menu(reg)
     elif args[0] == "intro":
-        banner()
-        command_box(reg)
+        home(reg)
+    elif args[0] == "installed":
+        home(reg, installed=True)
     elif args[0] in ("list", "ls"):
-        command_box(reg)
+        show_commands(reg)
     elif args[0] in ("update", "upgrade"):
         update()
     elif args[0] in ("help", "-h", "--help"):
