@@ -27,7 +27,8 @@
         "network nmap",
         "Install / run real nmap (own IP)"
       ]
-    ]
+    ],
+    "featured": true
   },
   "phone": {
     "description": "Phone health and hardware",
@@ -45,7 +46,8 @@
         "phone battery",
         "Battery level and health"
       ]
-    ]
+    ],
+    "featured": true
   },
   "bluetooth": {
     "description": "Bluetooth and speaker menu",
@@ -67,7 +69,8 @@
         "bluetooth off",
         "Turn Bluetooth OFF"
       ]
-    ]
+    ],
+    "featured": true
   },
   "files": {
     "description": "Send and receive files",
@@ -84,7 +87,8 @@
         "files receive",
         "Get files over Wi-Fi"
       ]
-    ]
+    ],
+    "featured": true
   },
   "speed": {
     "description": "Internet speed test",
@@ -97,7 +101,8 @@
         "speed",
         "Internet speed test"
       ]
-    ]
+    ],
+    "featured": true
   },
   "wifi": {
     "description": "Wi-Fi security check",
@@ -118,7 +123,8 @@
         "wifi nearby",
         "List nearby networks"
       ]
-    ]
+    ],
+    "featured": true
   },
   "router": {
     "description": "Router weak-point check",
@@ -135,7 +141,8 @@
         "router scan",
         "Scan my router"
       ]
-    ]
+    ],
+    "featured": false
   },
   "desktop": {
     "description": "Full GUI desktop, like Kali (VNC)",
@@ -157,7 +164,8 @@
         "desktop stop",
         "Stop APL Desktop"
       ]
-    ]
+    ],
+    "featured": true
   },
   "security": {
     "description": "Audit, antivirus, web & password test",
@@ -186,7 +194,8 @@
         "security password",
         "Test password strength (Hashcat)"
       ]
-    ]
+    ],
+    "featured": true
   },
   "power": {
     "description": "Root-like abilities, no root (ADB)",
@@ -211,7 +220,8 @@
         "power btoff",
         "Bluetooth OFF (works via ADB)"
       ]
-    ]
+    ],
+    "featured": true
   },
   "note": {
     "description": "Quick notes on this phone",
@@ -232,7 +242,8 @@
         "note list",
         "List all notes"
       ]
-    ]
+    ],
+    "featured": true
   },
   "calc": {
     "description": "Calculator and unit converter",
@@ -249,7 +260,8 @@
         "calc convert",
         "Convert units (km, kg, c/f...)"
       ]
-    ]
+    ],
+    "featured": false
   },
   "genpass": {
     "description": "Generate a strong password",
@@ -263,7 +275,8 @@
         "genpass",
         "Generate a strong password"
       ]
-    ]
+    ],
+    "featured": false
   },
   "qr": {
     "description": "Make a QR code",
@@ -276,7 +289,8 @@
         "qr",
         "Make a QR code from text or a link"
       ]
-    ]
+    ],
+    "featured": false
   },
   "site": {
     "description": "Check a website + SSL certificate",
@@ -293,7 +307,8 @@
         "site ssl",
         "Check its SSL certificate"
       ]
-    ]
+    ],
+    "featured": false
   },
   "download": {
     "description": "Download a file or video",
@@ -310,7 +325,8 @@
         "download video",
         "Download a video (yt-dlp)"
       ]
-    ]
+    ],
+    "featured": false
   },
   "geoip": {
     "description": "Look up an IP's rough location",
@@ -323,7 +339,8 @@
         "geoip",
         "Look up an IP's rough location"
       ]
-    ]
+    ],
+    "featured": false
   },
   "clean": {
     "description": "Clear cache and junk files",
@@ -336,7 +353,8 @@
         "clean",
         "Clear cache and junk files"
       ]
-    ]
+    ],
+    "featured": false
   },
   "backup": {
     "description": "Zip a folder with a timestamp",
@@ -349,7 +367,8 @@
         "backup",
         "Zip a folder with a timestamp"
       ]
-    ]
+    ],
+    "featured": false
   },
   "hash": {
     "description": "Checksum a file (verify downloads)",
@@ -361,6 +380,132 @@
       [
         "hash",
         "Checksum a file (verify downloads)"
+      ]
+    ],
+    "featured": false
+  },
+  "torch": {
+    "description": "Flashlight on/off",
+    "entry": "torch.py",
+    "aliases": [
+      "flashlight"
+    ],
+    "featured": false,
+    "commands": [
+      [
+        "torch",
+        "Flashlight on/off"
+      ]
+    ]
+  },
+  "notify": {
+    "description": "Send yourself a notification",
+    "entry": "notify.py",
+    "aliases": [],
+    "featured": false,
+    "commands": [
+      [
+        "notify",
+        "Send yourself a notification"
+      ]
+    ]
+  },
+  "clip": {
+    "description": "Get/set the clipboard",
+    "entry": "clip.py",
+    "aliases": [
+      "clipboard"
+    ],
+    "featured": false,
+    "commands": [
+      [
+        "clip",
+        "Get/set the clipboard"
+      ]
+    ]
+  },
+  "weather": {
+    "description": "Quick weather lookup",
+    "entry": "weather.py",
+    "aliases": [],
+    "featured": false,
+    "commands": [
+      [
+        "weather",
+        "Quick weather lookup"
+      ]
+    ]
+  },
+  "contacts": {
+    "description": "Search your own contacts",
+    "entry": "contacts.py",
+    "aliases": [
+      "contact"
+    ],
+    "featured": false,
+    "commands": [
+      [
+        "contacts",
+        "Search your own contacts"
+      ]
+    ]
+  },
+  "sms": {
+    "description": "View recent messages (read-only)",
+    "entry": "sms.py",
+    "aliases": [],
+    "featured": false,
+    "commands": [
+      [
+        "sms",
+        "View recent messages (read-only)"
+      ]
+    ]
+  },
+  "vibrate": {
+    "description": "Vibrate the phone",
+    "entry": "vibrate.py",
+    "aliases": [
+      "vibe"
+    ],
+    "featured": false,
+    "commands": [
+      [
+        "vibrate",
+        "Vibrate the phone"
+      ]
+    ]
+  },
+  "brightness": {
+    "description": "Set screen brightness",
+    "entry": "brightness.py",
+    "aliases": [
+      "bright"
+    ],
+    "featured": false,
+    "commands": [
+      [
+        "brightness",
+        "Set screen brightness"
+      ]
+    ]
+  },
+  "cooler": {
+    "description": "Keep the phone cooler for gaming",
+    "entry": "cooler.py",
+    "aliases": [
+      "cool",
+      "temp"
+    ],
+    "featured": false,
+    "commands": [
+      [
+        "cooler",
+        "Keep the phone cooler for gaming"
+      ],
+      [
+        "cooler status",
+        "Show temperature and free RAM"
       ]
     ]
   }

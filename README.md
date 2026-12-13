@@ -45,10 +45,20 @@ apl geoip               # look up an IP's rough location
 apl clean               # clear cache and junk files
 apl backup              # zip a folder with a timestamp
 apl hash                # checksum a file (verify downloads)
+apl torch               # flashlight on/off
+apl notify              # send yourself a notification
+apl clip                # get/set the clipboard
+apl weather             # quick weather lookup
+apl contacts            # search your own contacts
+apl sms                 # view recent messages (read-only)
+apl vibrate             # vibrate the phone
+apl brightness          # set screen brightness
+apl cooler              # keep the phone cooler for gaming
 apl desktop start      # start the desktop
 apl desktop stop       # stop the desktop
 apl update             # upgrade APL Tool
-apl list               # show all commands
+apl list               # show the 10 featured commands
+apl list all           # show every tool (there are 28!)
 ```
 Inside any menu type a word (or its first letters) instead of a number.
 
