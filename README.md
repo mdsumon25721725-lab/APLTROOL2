@@ -35,6 +35,16 @@ apl security web       # Nikto scan (your own website)
 apl security password  # Test password strength (Hashcat)
 apl power               # root-like abilities, no root (ADB)
 apl power pair          # connect wireless debugging
+apl note                # quick notes on this phone
+apl calc                # calculator and unit converter
+apl genpass             # generate a strong password
+apl qr                  # make a QR code
+apl site                # check a website + SSL certificate
+apl download            # download a file or video
+apl geoip               # look up an IP's rough location
+apl clean               # clear cache and junk files
+apl backup              # zip a folder with a timestamp
+apl hash                # checksum a file (verify downloads)
 apl desktop start      # start the desktop
 apl desktop stop       # stop the desktop
 apl update             # upgrade APL Tool

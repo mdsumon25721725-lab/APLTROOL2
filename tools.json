@@ -212,5 +212,156 @@
         "Bluetooth OFF (works via ADB)"
       ]
     ]
+  },
+  "note": {
+    "description": "Quick notes on this phone",
+    "entry": "note.py",
+    "aliases": [
+      "notes"
+    ],
+    "commands": [
+      [
+        "note",
+        "Quick notes on this phone"
+      ],
+      [
+        "note add",
+        "Add a new note"
+      ],
+      [
+        "note list",
+        "List all notes"
+      ]
+    ]
+  },
+  "calc": {
+    "description": "Calculator and unit converter",
+    "entry": "calc.py",
+    "aliases": [
+      "calculator"
+    ],
+    "commands": [
+      [
+        "calc",
+        "Calculator and unit converter"
+      ],
+      [
+        "calc convert",
+        "Convert units (km, kg, c/f...)"
+      ]
+    ]
+  },
+  "genpass": {
+    "description": "Generate a strong password",
+    "entry": "genpass.py",
+    "aliases": [
+      "pwgen",
+      "makepassword"
+    ],
+    "commands": [
+      [
+        "genpass",
+        "Generate a strong password"
+      ]
+    ]
+  },
+  "qr": {
+    "description": "Make a QR code",
+    "entry": "qr.py",
+    "aliases": [
+      "qrcode"
+    ],
+    "commands": [
+      [
+        "qr",
+        "Make a QR code from text or a link"
+      ]
+    ]
+  },
+  "site": {
+    "description": "Check a website + SSL certificate",
+    "entry": "site.py",
+    "aliases": [
+      "website"
+    ],
+    "commands": [
+      [
+        "site",
+        "Check if a website is up"
+      ],
+      [
+        "site ssl",
+        "Check its SSL certificate"
+      ]
+    ]
+  },
+  "download": {
+    "description": "Download a file or video",
+    "entry": "download.py",
+    "aliases": [
+      "dl"
+    ],
+    "commands": [
+      [
+        "download",
+        "Download a file or video"
+      ],
+      [
+        "download video",
+        "Download a video (yt-dlp)"
+      ]
+    ]
+  },
+  "geoip": {
+    "description": "Look up an IP's rough location",
+    "entry": "geoip.py",
+    "aliases": [
+      "iplookup"
+    ],
+    "commands": [
+      [
+        "geoip",
+        "Look up an IP's rough location"
+      ]
+    ]
+  },
+  "clean": {
+    "description": "Clear cache and junk files",
+    "entry": "clean.py",
+    "aliases": [
+      "cleanup"
+    ],
+    "commands": [
+      [
+        "clean",
+        "Clear cache and junk files"
+      ]
+    ]
+  },
+  "backup": {
+    "description": "Zip a folder with a timestamp",
+    "entry": "backup.py",
+    "aliases": [
+      "zip"
+    ],
+    "commands": [
+      [
+        "backup",
+        "Zip a folder with a timestamp"
+      ]
+    ]
+  },
+  "hash": {
+    "description": "Checksum a file (verify downloads)",
+    "entry": "hashtool.py",
+    "aliases": [
+      "checksum"
+    ],
+    "commands": [
+      [
+        "hash",
+        "Checksum a file (verify downloads)"
+      ]
+    ]
   }
 }
