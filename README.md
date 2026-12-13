@@ -54,6 +54,7 @@ apl sms                 # view recent messages (read-only)
 apl vibrate             # vibrate the phone
 apl brightness          # set screen brightness
 apl cooler              # keep the phone cooler for gaming
+apl kali                 # real Kali Linux terminal, no root
 apl desktop start      # start the desktop
 apl desktop stop       # stop the desktop
 apl update             # upgrade APL Tool

@@ -508,5 +508,27 @@
         "Show temperature and free RAM"
       ]
     ]
+  },
+  "kali": {
+    "description": "Real Kali Linux terminal, no root",
+    "entry": "kali.py",
+    "aliases": [
+      "nethunter"
+    ],
+    "featured": false,
+    "commands": [
+      [
+        "kali",
+        "Real Kali Linux terminal, no root"
+      ],
+      [
+        "kali install",
+        "Install Kali Linux (first time)"
+      ],
+      [
+        "kali start",
+        "Enter the Kali terminal"
+      ]
+    ]
   }
 }
